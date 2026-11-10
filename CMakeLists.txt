@@ -43,7 +43,7 @@ add_calculator_plugin(plugin_bad plugins/bad_two.cpp bad_two)
 # Эти два плагина используют .def, чтобы экспортировать функции
 # под именами sin и sqrt.
 add_calculator_plugin(plugin_sin plugins/sin.cpp funcsin)
-target_sources(plugin_sin PRIVATE vs/funcsin.def)
+target_sources(plugin_sin PRIVATE plugins/funcsin.def)
 
 add_calculator_plugin(plugin_sqrt plugins/sqrt.cpp funcsqr)
-target_sources(plugin_sqrt PRIVATE vs/funcsqrt.def)
+target_sources(plugin_sqrt PRIVATE plugins/funcsqrt.def)

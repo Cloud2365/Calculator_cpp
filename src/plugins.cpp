@@ -49,8 +49,8 @@ void consider_name(std::vector<std::string>& found, const char* name) {
     found.emplace_back(name);
 }
 
-uint32_t rva_to_offset(const unsigned char* buf, size_t size, uint32_t rva,
-                       const IMAGE_SECTION_HEADER* sections, unsigned nsec) {
+uint32_t rva_to_offset(size_t size, uint32_t rva,
+    const IMAGE_SECTION_HEADER* sections, unsigned nsec) {
     for (unsigned i = 0; i < nsec; ++i) {
         uint32_t va = sections[i].VirtualAddress;
         uint32_t span = sections[i].Misc.VirtualSize;
@@ -122,7 +122,7 @@ std::vector<std::string> exported_functions(const fs::path& path) {
         return {};
     }
 
-    uint32_t exp_off = rva_to_offset(buf.data(), buf.size(), exp_dir.VirtualAddress, sections.data(),
+    uint32_t exp_off = rva_to_offset(buf.size(), exp_dir.VirtualAddress, sections.data(),
                                      file.NumberOfSections);
     if (exp_off + sizeof(IMAGE_EXPORT_DIRECTORY) > buf.size()) {
         throw std::runtime_error("битая таблица экспорта");
@@ -134,7 +134,7 @@ std::vector<std::string> exported_functions(const fs::path& path) {
     if (exp.NumberOfNames == 0 || exp.AddressOfNames == 0) {
         return found;
     }
-    uint32_t names_off = rva_to_offset(buf.data(), buf.size(), exp.AddressOfNames, sections.data(),
+    uint32_t names_off = rva_to_offset(buf.size(), exp.AddressOfNames, sections.data(),
                                        file.NumberOfSections);
     for (DWORD i = 0; i < exp.NumberOfNames; ++i) {
         if (names_off + (i + 1) * sizeof(DWORD) > buf.size()) {
@@ -142,7 +142,7 @@ std::vector<std::string> exported_functions(const fs::path& path) {
         }
         DWORD name_rva = 0;
         std::memcpy(&name_rva, buf.data() + names_off + i * sizeof(DWORD), sizeof(name_rva));
-        uint32_t name_off = rva_to_offset(buf.data(), buf.size(), name_rva, sections.data(),
+        uint32_t name_off = rva_to_offset(buf.size(), name_rva, sections.data(),
                                           file.NumberOfSections);
         const char* name = reinterpret_cast<const char*>(buf.data() + name_off);
         consider_name(found, name);
