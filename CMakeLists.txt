@@ -37,6 +37,7 @@ function(add_calculator_plugin target source output_name)
 endfunction()
 
 add_calculator_plugin(plugin_deg plugins/deg.cpp deg)
+target_compile_definitions(plugin_deg PRIVATE _USE_MATH_DEFINES)
 add_calculator_plugin(plugin_ln plugins/ln.cpp ln)
 add_calculator_plugin(plugin_bad plugins/bad_two.cpp bad_two)
 

@@ -181,7 +181,7 @@ private:
 };
 
 // Word часто подставляет типографские минусы вместо ASCII '-'.
-std::string normalize(std::string s) {
+std::string normalize(const std::string& s) {
     std::string out;
     out.reserve(s.size());
     for (size_t i = 0; i < s.size();) {
